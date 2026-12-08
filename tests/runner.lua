@@ -456,6 +456,7 @@ local function main()
       "tests/host/input_propagation_spec.lua",
       "tests/host/render_spec.lua",
       "tests/host/ink_session_spec.lua",
+      "tests/host/ink_inline_spec.lua",
       "tests/host/ink_lab_spec.lua",
       "tests/host/dom_lab_spec.lua",
       "tests/host/ink_lab_frame_spec.lua",
