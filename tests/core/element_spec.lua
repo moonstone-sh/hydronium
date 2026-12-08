@@ -195,3 +195,49 @@ describe("Core: Element & Normalization", function()
   end)
 
 end)
+
+describe("Core: forwarding a component's props", function()
+  local function renderProps(build)
+    local seen
+    local function Child(props)
+      seen = {}
+      for _, k in ipairs({ "label", "count", "onPick", "ref" }) do seen[k] = props[k] end
+      seen.childCount = #props.children
+      return H.h("span", nil, "x")
+    end
+    local function Parent(props)
+      return build(Child, props)
+    end
+    local onPick = function() end
+    local ref = {}
+    local root = H.create_test_root()
+    root:render(H.h(Parent, { label = "a", count = 2, onPick = onPick, ref = ref }, "kid"))
+    return seen, onPick, ref
+  end
+
+  it("h(Child, props) hands the child every field (LuaJIT ignores __pairs on the frozen proxy)", function()
+    local seen, onPick, ref = renderProps(function(Child, props) return H.h(Child, props) end)
+    assert.equal(seen.label, "a")
+    assert.equal(seen.count, 2)
+    assert.equal(seen.onPick, onPick)
+    assert.equal(seen.ref, ref)
+    assert.equal(seen.childCount, 1, "children are forwarded too")
+  end)
+
+  it("H.spread(props, extra) keeps every field and lets later tables win", function()
+    local seen = renderProps(function(Child, props) return H.h(Child, H.spread(props, { count = 3 })) end)
+    assert.equal(seen.label, "a")
+    assert.equal(seen.count, 3)
+  end)
+
+  it("a forwarded props table carries no internal _store field", function()
+    local inner
+    local function Child(props) inner = props; return H.h("span") end
+    local function Parent(props) return H.h(Child, props) end
+    H.create_test_root():render(H.h(Parent, { label = "a" }))
+    local keys = {}
+    for k in pairs(inner._store) do keys[#keys + 1] = tostring(k) end
+    table.sort(keys)
+    assert.equal(table.concat(keys, ","), "children,label")
+  end)
+end)

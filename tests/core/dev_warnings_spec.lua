@@ -130,3 +130,48 @@ describe("Core: optional warning descriptions", function()
     assert.equal(value, nil)
   end)
 end)
+
+describe("Core: development warning for an object passed as the props table", function()
+  local Host = {}
+  Host.__index = Host
+  function Host:label() return "from a method" end
+
+  it("warns once, naming the fix, when props has a metatable", function()
+    local messages = capture()
+    local host = setmetatable({ own = 1 }, Host)
+    local seen
+    local function Prompt(props)
+      seen = props
+      return H.h("p", nil, "x")
+    end
+    local root = H.create_test_root()
+    root:render(H.h(Prompt, host))
+    assert.equal(seen.own, 1, "own fields are still copied")
+    assert.equal(seen.label, nil, "metatable methods are not")
+    assert.equal(#messages, 1)
+    assert.truthy(messages[1]:find("Props are data", 1, true), messages[1])
+    assert.truthy(messages[1]:find("h(Child, { host = host })", 1, true), messages[1])
+    assert.truthy(messages[1]:find("dev_warnings_spec.lua:", 1, true), "names the component: " .. messages[1])
+    H.h(Prompt, host)
+    assert.equal(#messages, 1, "reported once per component")
+    dev.set_handler(nil)
+    release_diagnostics()
+  end)
+
+  it("does not warn for plain props, forwarded props, or an object passed as a field", function()
+    local messages = capture()
+    local host = setmetatable({}, Host)
+    local seen
+    local function Prompt(props)
+      seen = props.host
+      return H.h("p", nil, props.host:label())
+    end
+    local function App(props) return H.h(Prompt, props) end
+    local root = H.create_test_root()
+    root:render(H.h(App, { host = host }))
+    assert.equal(seen, host, "the object arrives intact, methods included")
+    assert.equal(#messages, 0, table.concat(messages, "\n"))
+    dev.set_handler(nil)
+    release_diagnostics()
+  end)
+end)
