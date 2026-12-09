@@ -67,7 +67,7 @@ local function render_result(result)
   return 0
 end
 
-local VERSION = "0.8.1"
+local VERSION = "0.8.2"
 local app
 app = c.create({
   name = "hydronium-create",

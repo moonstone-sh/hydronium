@@ -82,7 +82,7 @@ role = "tool"
 
 [[dependencies]]
 name = "hydronium/cli"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "tool"
 
 [[dependencies]]
@@ -92,17 +92,17 @@ role = "tool"
 
 [[dependencies]]
 name = "hydronium/core"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/luax"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/dom"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 ]=], project_name)
 

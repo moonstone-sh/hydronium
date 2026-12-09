@@ -179,7 +179,7 @@ local json = require("hydronium_router.history.state")
 
 local M = {}
 
-M.VERSION = "0.8.1"
+M.VERSION = "0.8.2"
 
 M.USAGE = table.concat({
   "hydronium " .. M.VERSION,
