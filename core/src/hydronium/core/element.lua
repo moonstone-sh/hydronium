@@ -67,6 +67,7 @@ local function freezeProps(t)
   if type(t) ~= "table" then return t end
   local proxy = {}
   local mt = {
+    __hydronium_props = true, -- see propsSource
     __index = t,
     __newindex = function(_, k, _)
       error("Cannot modify immutable property: " .. tostring(k), 2)
@@ -76,6 +77,35 @@ local function freezeProps(t)
   }
   proxy._store = t
   return setmetatable(proxy, mt)
+end
+
+--- The table to iterate for a props argument. A frozen props proxy (a
+--- component's own `props`, forwarded as `h(Child, props)` or spread with
+--- `H.spread(props, ...)`) keeps its fields in the store behind it: its
+--- `__pairs` is honored by Lua 5.2+ only, so LuaJIT and Lua 5.1 would see
+--- nothing but the `_store` field and the child would get empty props.
+--- @param props table
+--- @return table source, boolean frozen
+local function propsSource(props)
+  local mt = getmetatable(props)
+  if type(mt) == "table" and rawget(mt, "__hydronium_props") then return mt.__index, true end
+  return props, false
+end
+
+--- Props are data. A table with its own metatable passed as the props
+--- table (an object handle: a class instance, a host, a store) is copied
+--- field by field like any other props table, so what lives on its
+--- metatable (methods, inherited fields, defaults) is not there in the
+--- component, and writes are refused. Pass the object as a field instead
+--- -- `h(Child, { host = host })` -- which keeps its identity, methods and
+--- writes. Warned once per tag through hydronium.core.dev, the channel
+--- for mistakes that misbehave quietly rather than raise.
+local function warnObjectProps(tag)
+  local dev = require("hydronium.core.dev") -- lazy: dev depends on the scheduler
+  local name = dev.describe({ type = tag, name = type(tag) == "string" and tag or nil })
+  dev.warn("object-props@" .. tostring(tag), string.format(
+    "h(%s, props) was given a table with a metatable as its props. Props are data: only the table's own fields are copied, so methods and fields reached through its metatable are missing in the component, and writes are refused. Pass the object as a named prop instead, e.g. h(Child, { host = host }), and read props.host.",
+    name))
 end
 
 local function freezeChildren(childrenList)
@@ -294,7 +324,9 @@ function elementModule.createElement(tag, props, ...)
   local ref = nil
 
   if type(props) == "table" then
-    for k, v in pairs(props) do
+    local source, frozen = propsSource(props)
+    if not frozen and getmetatable(props) ~= nil then warnObjectProps(resolvedTag) end
+    for k, v in pairs(source) do
       if k == "key" then
         key = v
       elseif k == "ref" then
@@ -416,7 +448,7 @@ function elementModule.spread(...)
   for i = 1, select("#", ...) do
     local props = select(i, ...)
     if type(props) == "table" then
-      for k, v in pairs(props) do result[k] = v end
+      for k, v in pairs((propsSource(props))) do result[k] = v end
     end
   end
   return result

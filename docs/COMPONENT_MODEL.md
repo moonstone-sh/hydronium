@@ -59,6 +59,21 @@ end
   - `ref`: Used to capture the underlying host instance. Extracted onto `vnode.ref` and stripped from props **for ELEMENT vnodes only** — on every other kind (COMPONENT, BOUNDARY, FRAGMENT, SUSPENSE, ISLAND, SCRIPT) it stays in `props.ref` as an ordinary prop instead (see §5.3).
   - `children`: Contains normalized child VNodes if passed via the props table instead of varargs.
 - **Immutability**: User code should treat `props` as read-only. Hydronium protects props tables from accidental runtime mutations.
+- **Props are data, not object handles.** `h(Component, props)` copies the table's own fields into a new, frozen props table. Forwarding a component's own props (`h(Child, props)`, `H.spread(props, { extra = 1 })`) keeps every field, on LuaJIT as on Lua 5.4. An object with a metatable (a class instance, a host, a store) is the wrong carrier for the props table itself: its methods and inherited fields stay behind on the metatable and writes are refused, so Hydronium reports it once as a `[hydronium]` development warning. Pass the object as a named prop instead; the value arrives as the same object, methods and all:
+
+```lua
+-- Not this: h(Prompt, host) -- Prompt sees host's own fields only.
+local function Prompt(props)
+  local host = props.host
+  return function()
+    return H.h("p", nil, host:label())
+  end
+end
+
+H.h(Prompt, { host = host })
+```
+
+  Why not support handles directly: props are copied, frozen and diffed key by key by the reconciler; making a props table alias the caller's object would give up all three, and a named prop already carries the object without cost.
 
 ### 2.2 Varargs Safety & Child Normalization (Amendment 1)
 Hydronium strictly complies with Lua 5.1-5.4 / LuaJIT compatibility rules:

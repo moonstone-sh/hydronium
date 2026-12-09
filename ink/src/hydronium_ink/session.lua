@@ -90,6 +90,8 @@ end
 ---   correlate with color depth support.
 --- @field exitOnCtrlC? boolean Default true.
 --- @field inline? boolean Scrollable inline viewport; writes the complete receipt on close.
+---   Rows are written up to their last visible cell and end with erase-to-end-of-line,
+---   so neither the live region nor the receipt carries padding to `columns`.
 --- @field writeFn? fun(bytes: string) Optional ANSI sink. The Lab normally omits it.
 --- @field onCursor? fun(position: {x: integer, y: integer}|nil)
 --- @field onAltScreen? fun(enabled: boolean)

@@ -279,3 +279,35 @@ describe("hydronium_ink -- ink.byProfile/ink.adaptive actually change what paint
     end
   end)
 end)
+
+describe("hydronium_ink.color -- names other terminal libraries use", function()
+  it("resolves chalk/React Ink 'gray' and 'grey' to bright black (palette slot 8)", function()
+    for _, name in ipairs({ "gray", "grey", "brightBlack", "blackBright" }) do
+      local resolved = ink_color.resolve(name)
+      assert.equal(resolved.kind, "palette", name)
+      assert.equal(resolved.index, 8, name)
+    end
+  end)
+
+  it("resolves chalk's <color>Bright spelling to the same slot as bright<Color>", function()
+    for _, color in ipairs({ "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White" }) do
+      local chalkName = color:lower() .. "Bright"
+      assert.equal(ink_color.resolve(chalkName).index, ink_color.resolve("bright" .. color).index, chalkName)
+    end
+  end)
+
+  it("keeps the palette to the 16 canonical names and still rejects unknown names", function()
+    assert.equal(ink_color.palette.gray, nil)
+    local ok, err = pcall(ink_color.resolve, "grap")
+    assert.falsy(ok)
+    assert.truthy(tostring(err):find("unknown palette color or invalid hex 'grap'", 1, true), tostring(err))
+  end)
+
+  it("paints a Text with color = 'gray' as bright black", function()
+    local s = session.create(H.h(ink.Text, { color = "gray" }, "x"), { columns = 5, rows = 1, color = "ansi16" })
+    local cell = s:frame().rows[1][1]
+    assert.equal(cell.fg.kind, "palette")
+    assert.equal(cell.fg.index, 8)
+    s:close()
+  end)
+end)

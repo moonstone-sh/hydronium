@@ -4,10 +4,10 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 WORK_DIR=$(mktemp -d)
 trap 'rm -rf "$WORK_DIR"' EXIT
-moon registry create "$WORK_DIR/registry" candidates
+moon registry init --file "$WORK_DIR/registry" --name candidates
 for member in core auth dom luax build query table; do
   (cd "$ROOT/$member" && moon exec -- ballad play partiture.lua)
-  moon registry push "$WORK_DIR/registry" --descriptor "$ROOT/$member/dist/registry/package.toml" --blob "$ROOT/$member"/dist/registry/*-source.tar.gz
+  moon registry --file "$WORK_DIR/registry" publish --descriptor "$ROOT/$member/dist/registry/package.toml" --artifact "$ROOT/$member"/dist/registry/*-source.tar.gz
 done
 (cd "$ROOT/create" && moon exec -- luajit src/main.lua "$WORK_DIR/consumer" --template ssr --name candidate-consumer --package-manager bun --no-install --no-git --yes)
 cd "$WORK_DIR/consumer"

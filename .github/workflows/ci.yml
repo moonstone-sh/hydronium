@@ -34,7 +34,9 @@ jobs:
           # scaffolds' build.zig and the DOM asset probes resolve first.
           # v0.6.0+ projects Lua flavor variants and accepts `@` in artifact
           # paths, which packaging core/luax `compat@lua54.lua` requires.
-          ref: v0.6.0
+          # v0.7.0+ has the global `--orbit` option, which Ballad 0.4.7's
+          # moonstone.orbit plugin calls (`moon --orbit <member> sync --locked`).
+          ref: v0.7.1
           path: .ci/moonstone
       - uses: actions/checkout@v4
         with:

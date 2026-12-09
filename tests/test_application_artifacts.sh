@@ -28,9 +28,9 @@ LUA
 
 "${LUA_BIN:-luajit}" smoke.lua
 # Exercise Moonstone's package resolver/materializer as a normal consumer too.
-moon registry create "$WORK_DIR/registry" candidates
+moon registry init --file "$WORK_DIR/registry" --name candidates
 for member in core auth query table; do
-  moon registry push "$WORK_DIR/registry" --descriptor "$ROOT/$member/dist/registry/package.toml" --blob "$ROOT/$member"/dist/registry/*-source.tar.gz
+  moon registry --file "$WORK_DIR/registry" publish --descriptor "$ROOT/$member/dist/registry/package.toml" --artifact "$ROOT/$member"/dist/registry/*-source.tar.gz
 done
 mkdir -p "$WORK_DIR/consumer"
 cat > "$WORK_DIR/consumer/moonstone.toml" <<EOF

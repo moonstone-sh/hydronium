@@ -37,7 +37,9 @@ jobs:
           # required by this multi-package workspace.
           # v0.5.9+ mounts libexec namespaced, which the scaffolds rely on.
           # v0.6.0+ accepts `@` in artifact paths (core/luax `compat@lua54.lua`).
-          ref: v0.6.0
+          # v0.7.0+ has the global `--orbit` option, which Ballad 0.4.7's
+          # moonstone.orbit plugin calls (`moon --orbit <member> sync --locked`).
+          ref: v0.7.1
           path: .ci/moonstone
       - uses: actions/checkout@v4
         with:

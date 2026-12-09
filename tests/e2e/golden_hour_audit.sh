@@ -37,7 +37,7 @@ gap() { gaps+=("$1"); printf 'GAP: %s\n' "$1"; }
 [[ -d "$release_root" ]] || fail "missing release export: $release_root"
 export PATH="$(dirname "$moon"):$PATH"
 
-"$moon" registry create "$registry" hydronium-local
+"$moon" registry init --file "$registry" --name hydronium-local
 create_descriptor=$(find "$release_root" -type f -path '*/create/*/dist/registry/create/package.toml' -print -quit)
 [[ -n "$create_descriptor" ]] || fail "missing exported hydronium/create descriptor"
 create_version=$(awk -F '"' '/^version = / { print $2; exit }' "$create_descriptor")
@@ -46,7 +46,7 @@ while IFS= read -r descriptor; do
   package_dir=$(dirname "$descriptor")
   blob=$(find "$package_dir" -maxdepth 1 -type f -name '*.tar.gz' -print -quit)
   [[ -n "$blob" ]] || fail "no artifact beside $descriptor"
-  "$moon" registry push "$registry" --descriptor "$descriptor" --blob "$blob"
+  "$moon" registry --file "$registry" publish --descriptor "$descriptor" --artifact "$blob"
 done < <(find "$release_root" -type f \( -path '*/dist/registry/package.toml' -o -path '*/dist/registry/*/package.toml' \) -print | sort)
 
 export XDG_DATA_HOME="$scratch/data"

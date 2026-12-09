@@ -349,21 +349,26 @@ not attempted here.
 
 ## Color mapping
 
-| Name | SGR code | Note |
+A color prop (`color`, `backgroundColor`, `borderColor`, ...) takes one of the
+16 palette names, `"#RRGGBB"`, or a `hydronium_oklab_utils` value. Palette names
+stay palette references, so they render however the user's terminal theme maps
+the slot; hex and OKLab/OKLCH values are lowered to the session's color
+capability (truecolor, 256, 16) at paint time (`hydronium_ink.color`).
+
+| Name | Foreground SGR | Background SGR |
 |---|---|---|
-| gray | `\27[30m` | Occupies the slot the SGR spec calls "black" (n=0) — the requested named set is 8 names (red/green/yellow/blue/magenta/cyan/white/gray) for the `\27[3<n>m` family's 8 slots, and something has to take slot 0. Many real terminal color schemes already render SGR 30 as dark gray, not pure black, which is why this slot was chosen for it — but on a literal pure-black-on-black theme this renders as invisible, not a visible gray. This is a documented simplification, not a "true" bright-black (`\27[90m`) gray. |
-| red | `\27[31m` | |
-| green | `\27[32m` | |
-| yellow | `\27[33m` | |
-| blue | `\27[34m` | |
-| magenta | `\27[35m` | |
-| cyan | `\27[36m` | |
-| white | `\27[37m` | |
+| black, red, green, yellow, blue, magenta, cyan, white | `\27[30m` … `\27[37m` | `\27[40m` … `\27[47m` |
+| brightBlack, brightRed, … brightWhite | `\27[90m` … `\27[97m` | `\27[100m` … `\27[107m` |
+
+Names React Ink and chalk use are accepted as aliases, so ported components
+paint instead of erroring: `gray` and `grey` are `brightBlack`, and chalk's
+`<color>Bright` spelling (`redBright`, `blackBright`, …) is `bright<Color>`.
+`hydronium_ink.color.palette` lists the 16 canonical names only;
+`hydronium_ink.color.aliases` lists the aliases. Any other name is an error.
 
 `bold` is `\27[1m`. `dimColor` is `\27[2m`. `italic` is `\27[3m`.
 `underline` is `\27[4m`. `inverse` is `\27[7m`. `strikethrough` is
-`\27[9m`. `backgroundColor` uses the same 8-name table above at `\27[4<n>m`
-instead of `\27[3<n>m` (so `backgroundColor = "blue"` is `\27[44m`).
+`\27[9m`. `backgroundColor = "blue"` is `\27[44m`.
 Reset is always `\27[0m`.
 
 ## Ground truth table

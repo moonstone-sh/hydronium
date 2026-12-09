@@ -9,6 +9,17 @@ local PALETTE = {
   brightBlack = 8, brightRed = 9, brightGreen = 10, brightYellow = 11,
   brightBlue = 12, brightMagenta = 13, brightCyan = 14, brightWhite = 15,
 }
+-- Names other terminal libraries use for the same slots, so components
+-- ported from React Ink / chalk paint instead of erroring: chalk's `gray`
+-- and `grey` are its bright black, and its bright colors are spelled
+-- `<color>Bright`. Resolved by `M.resolve` only; `M.palette` keeps the 16
+-- canonical names so anything enumerating it lists each slot once.
+local ALIASES = {
+  gray = "brightBlack", grey = "brightBlack",
+  blackBright = "brightBlack", redBright = "brightRed", greenBright = "brightGreen",
+  yellowBright = "brightYellow", blueBright = "brightBlue", magentaBright = "brightMagenta",
+  cyanBright = "brightCyan", whiteBright = "brightWhite",
+}
 local ANSI16_RGB = {
   { 0, 0, 0 }, { 205, 49, 49 }, { 13, 188, 121 }, { 229, 229, 16 },
   { 36, 114, 200 }, { 188, 63, 188 }, { 17, 168, 205 }, { 229, 229, 229 },
@@ -209,7 +220,8 @@ end
 function M.resolve(value)
   if value == nil or value == "default" then return nil end
   if type(value) == "string" then
-    if PALETTE[value] ~= nil then return { kind = "palette", index = PALETTE[value] } end
+    local name = ALIASES[value] or value
+    if PALETTE[name] ~= nil then return { kind = "palette", index = PALETTE[name] } end
     if value:match("^#%x%x%x%x%x%x$") then
       local rgb = oklab.hex(value)
       return { kind = "rgb", r = rgb.r, g = rgb.g, b = rgb.b }
@@ -374,4 +386,5 @@ function M.from_sgr(params, currentFg, currentBg)
 end
 
 M.palette = PALETTE
+M.aliases = ALIASES
 return M

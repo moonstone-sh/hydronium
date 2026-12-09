@@ -1409,6 +1409,26 @@ local function encodeRun(row, c1, c2, colorCapability, hyperlinkCapability)
   return table.concat(parts)
 end
 
+--- The last column of `row` (within 1..w) that shows anything, or 0 for a
+--- blank row. A trailing cell is invisible when it is a plain space with
+--- nothing that paints on a space: no background, inverse, underline,
+--- strikethrough or hyperlink (fg/bold/dim/italic have no effect on a
+--- blank). An empty wide-glyph continuation cell is never trailing on its
+--- own: the glyph before it is visible, so the scan stops there.
+--- Inline mode writes rows only up to this column and ends each with
+--- erase-to-end-of-line, so its rows and the final receipt left in the
+--- scrollback carry no padding to the session width.
+local function lastVisibleColumn(row, w)
+  for x = w, 1, -1 do
+    local cell = row[x]
+    if cell.ch ~= " " or cell.bg ~= nil or cell.inverse or cell.underline
+      or cell.strikethrough or cell.href then
+      return x
+    end
+  end
+  return 0
+end
+
 local function cellsDiffer(a, b)
   return a.ch ~= b.ch or terminalColor.key(a.fg) ~= terminalColor.key(b.fg)
     or terminalColor.key(a.bg) ~= terminalColor.key(b.bg) or a.bold ~= b.bold
@@ -1783,13 +1803,26 @@ function M.createTerminalHost(writeFn, opts)
     return "\r" .. (height > 0 and ("\27[" .. height .. "A") or "") .. "\27[J"
   end
 
+  --- One inline row: the visible cells, then reset and erase-to-end-of-line
+  --- (`ESC[K`) instead of padding with spaces to the frame width, so
+  --- whatever an earlier, longer paint left on that line is cleared without
+  --- putting trailing blanks into the scrollback.
+  local function inlineRow(row, w)
+    local last = lastVisibleColumn(row, w)
+    local run = last > 0 and encodeRun(row, 1, last, host._colorCapability, host._hyperlinkCapability) or ""
+    -- ESC[K erases with the current background, so the style must be reset
+    -- first; encodeRun usually ends with that reset already.
+    if run:sub(-4) ~= "\27[0m" then run = run .. "\27[0m" end
+    return run .. "\27[K\r\n"
+  end
+
   function host.finishInline()
     if not host._inline then return end
     local frame = host._lastFrame
     if not frame then return end
     local buf = { clearInline() }
     for y = 1, frame.h do
-      buf[#buf + 1] = encodeRun(frame.rows[y], 1, frame.w, host._colorCapability, host._hyperlinkCapability) .. "\27[0m\r\n"
+      buf[#buf + 1] = inlineRow(frame.rows[y], frame.w)
     end
     writeFn(table.concat(buf))
     host._inlineHeight = 0
@@ -1822,12 +1855,12 @@ function M.createTerminalHost(writeFn, opts)
     local buf = {}
     local count = math.min(frame.h, capacity)
     for y = top + 1, top + count do
-      buf[#buf + 1] = encodeRun(frame.rows[y], 1, frame.w, host._colorCapability, host._hyperlinkCapability) .. "\27[0m\r\n"
+      buf[#buf + 1] = inlineRow(frame.rows[y], frame.w)
     end
     if frame.h > capacity then
       local hint = string.format("Lines %d–%d/%d · PgUp/PgDn scroll", top + 1, top + count, frame.h)
       if controls.scrollHint then hint = hint .. " · " .. controls.scrollHint end
-      buf[#buf + 1] = hint:sub(1, math.max((host._cols or 80) - 1, 1)) .. "\r\n"
+      buf[#buf + 1] = hint:sub(1, math.max((host._cols or 80) - 1, 1)) .. "\27[K\r\n"
       count = count + 1
     end
     local body = table.concat(buf)
