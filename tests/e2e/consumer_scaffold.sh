@@ -115,14 +115,14 @@ source "$root/tests/e2e/lib/local_registry.sh"
 # older user-global installation from PATH.
 export PATH="$(dirname "$moon"):$PATH"
 
-# A registry push copies the descriptor and blob into a registry-shaped tree;
+# A registry publish copies the descriptor and blob into a registry-shaped tree;
 # it is intentionally not a path dependency or a link-store registration.
 # Exported dependency descriptors retain the `hydronium` registry identity.
 # Give the disposable file registry that same name so the gate validates the
 # actual published closure instead of falling through to an older remote
 # Hydronium registry for transitive packages.
 registry_name=hydronium
-"$moon" registry create "$registry" "$registry_name"
+"$moon" registry init --file "$registry" --name "$registry_name"
 descriptor_count=0
 create_descriptor_count=0
 while IFS= read -r descriptor; do
@@ -135,7 +135,7 @@ while IFS= read -r descriptor; do
   [[ -n "$blob" ]] || fail "no artifact beside exported descriptor: $descriptor"
   rewritten="$scratch/$(echo "$descriptor" | tr '/' '_').package.toml"
   rewrite_hydronium_deps "$descriptor" "$rewritten" "$registry_name"
-  "$moon" registry push "$registry" --descriptor "$rewritten" --blob "$blob"
+  "$moon" registry --file "$registry" publish --descriptor "$rewritten" --artifact "$blob"
 done < <(find "$release_root" -type f \( -path '*/dist/registry/package.toml' -o -path '*/dist/registry/*/package.toml' \) -print | sort)
 
 (( descriptor_count > 0 )) || fail "export contained no package descriptors: $release_root"
