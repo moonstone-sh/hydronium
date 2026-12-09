@@ -27,7 +27,7 @@ export PATH="$(dirname "$moon"):$PATH"
 # shellcheck source=lib/local_registry.sh
 source "$root/tests/e2e/lib/local_registry.sh"
 
-"$moon" registry create "$registry" hydronium-mixed-lab
+"$moon" registry init --file "$registry" --name hydronium-mixed-lab
 while IFS= read -r descriptor; do
   package_dir=$(dirname "$descriptor")
   blob=$(find "$package_dir" -maxdepth 1 -type f -name '*.tar.gz' -print -quit)
@@ -36,7 +36,7 @@ while IFS= read -r descriptor; do
   # the gate consumes the export rather than the last published release.
   rewritten="$scratch/$(basename "$package_dir").package.toml"
   rewrite_hydronium_deps "$descriptor" "$rewritten" hydronium-mixed-lab
-  "$moon" registry push "$registry" --descriptor "$rewritten" --blob "$blob"
+  "$moon" registry --file "$registry" publish --descriptor "$rewritten" --artifact "$blob"
 done < <(find "$release_root" -type f \( -path '*/dist/registry/package.toml' -o -path '*/dist/registry/*/package.toml' \) -print | sort)
 
 export XDG_DATA_HOME="$scratch/data"
