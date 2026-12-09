@@ -53,7 +53,11 @@ CONFIG
   cd "$app"
   "$moon" registry add hydronium-mixed-lab "file://$registry"
   prioritize_local_registry hydronium-mixed-lab
-  "$moon" add --tool --no-sync hydronium-mixed-lab:hydronium/lab-cli moonstone/meteorite moonstone/ballad@^0.4.0
+  "$moon" add --tool --no-sync hydronium-mixed-lab:hydronium/lab-cli moonstone/meteorite
+  # Ballad 0.4.7 runs on Lua 5.4, where the Lab planner has no LuaFileSystem
+  # (lab-cli's is built for 5.1). Lab needs Ballad <= 0.4.6 until Ballad gives
+  # plugins a file-system API; see docs/release-notes/v0.8.1.md.
+  "$moon" add --tool --no-sync --save-exact moonstone/ballad@0.4.6
   "$moon" add --dev --no-sync hydronium-mixed-lab:hydronium/lab hydronium-mixed-lab:hydronium/ink-lab hydronium-mixed-lab:hydronium/meteorite hydronium-mixed-lab:hydronium/ballad
   "$moon" sync
   "$moon" sync --locked
