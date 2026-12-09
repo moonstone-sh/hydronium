@@ -2,6 +2,22 @@
 -- This prepares the host files; the pipeline never starts a long-lived server.
 local M = {}
 
+-- Ballad >= 0.5.1 offers ctx.fs, backed by LuaFileSystem built for Ballad's
+-- own interpreter. Use it, so the planner never loads a C module into
+-- Ballad's process. Older Ballad: nil, and the runner falls back to lfs.
+local function ballad_fs(ctx)
+  local fs = ctx.fs
+  if type(fs) ~= "table" or type(fs.lstat) ~= "function" or type(fs.list) ~= "function" then return nil end
+  return {
+    -- lstat: directory symlinks are not followed (runner.scan's containment).
+    mode = function(path)
+      local info = fs.lstat(path)
+      return info and info.type or nil
+    end,
+    entries = function(path) return fs.list(path) end,
+  }
+end
+
 function M.prepare(ctx, _, opts)
   opts = opts or {}
   local runner = require("hydronium_lab_cli.runner")
@@ -13,7 +29,7 @@ function M.prepare(ctx, _, opts)
   end
   state_dir = state_dir:gsub("/+$", "")
   if state_dir == "" then ctx.fail("Lab state_dir cannot be empty") end
-  local plan, plan_error = runner.plan({config=opts.config or opts.config_path, state_dir=state_dir, port=opts.port, host=opts.host})
+  local plan, plan_error = runner.plan({config=opts.config or opts.config_path, state_dir=state_dir, port=opts.port, host=opts.host, fs=ballad_fs(ctx)})
   if not plan then ctx.fail(plan_error) end
   local graph = require("ballad.graph")
   local assets = graph.AssetSet.new()

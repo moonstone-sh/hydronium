@@ -21,7 +21,13 @@ local function load_lfs()
   error("hydronium-lab requires LuaFileSystem: " .. tostring(module), 0)
 end
 
-local lfs = load_lfs()
+-- Loaded on first use, not at require time: under Ballad >= 0.5.1 the
+-- planner gets ctx.fs instead (hydronium_lab_cli.ballad) and never needs lfs.
+local lfs_module
+local function lfs()
+  lfs_module = lfs_module or load_lfs()
+  return lfs_module
+end
 
 local M = {}
 
@@ -184,10 +190,10 @@ end
 
 local function default_fs()
   return {
-    mode = function(path) return lfs.symlinkattributes(path, "mode") end,
+    mode = function(path) return lfs().symlinkattributes(path, "mode") end,
     entries = function(path)
       local values = {}
-      local ok, iter, object = pcall(lfs.dir, path)
+      local ok, iter, object = pcall(lfs().dir, path)
       if not ok then return nil, iter end
       for name in iter, object do
         if name ~= "." and name ~= ".." then values[#values + 1] = name end
@@ -341,9 +347,9 @@ local function mkdir_p(path)
   local current = ""
   for segment in path:gmatch("[^/]+") do
     current = current == "" and segment or current .. "/" .. segment
-    local mode = lfs.attributes(current, "mode")
+    local mode = lfs().attributes(current, "mode")
     if mode == nil then
-      local ok, err = lfs.mkdir(current)
+      local ok, err = lfs().mkdir(current)
       if not ok then return nil, err end
     elseif mode ~= "directory" then
       return nil, current .. " is not a directory"
