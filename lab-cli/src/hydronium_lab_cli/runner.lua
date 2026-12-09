@@ -8,9 +8,11 @@ local function load_lfs()
   if ok then return module end
   local root = os.getenv("MOONSTONE_PACKAGE_ROOT_LUAFILESYSTEM")
   if root and root ~= "" then
+    -- Only the running interpreter's ABI: a C module built for another one
+    -- (5.1 under Lua 5.4, as when Ballad 0.4.7 hosts the planner) segfaults.
+    local abi = _VERSION:match("^Lua (%d+%.%d+)$") or "5.1"
     package.cpath = table.concat({
-      root .. "/lib/lua/5.1/?.so", root .. "/lib/lua/5.1/?.dylib", root .. "/lib/lua/5.1/?.dll",
-      root .. "/lib/lua/5.4/?.so", root .. "/lib/lua/5.4/?.dylib", root .. "/lib/lua/5.4/?.dll",
+      root .. "/lib/lua/" .. abi .. "/?.so", root .. "/lib/lua/" .. abi .. "/?.dylib", root .. "/lib/lua/" .. abi .. "/?.dll",
       package.cpath,
     }, ";")
     ok, module = pcall(require, "lfs")
