@@ -332,22 +332,22 @@ role = "tool"
 
 [[dependencies]]
 name = "hydronium/ballad"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/core"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/dom"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/router"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 ]=], project_name)
 
@@ -395,7 +395,7 @@ abi = "5.1"
 
 [scripts]
 dev = "moon exec --dev -- hydronium dev --ballad --meteorite-args='--mode hybrid_dev --backend fast_http --lua-root .moonstone/env/libexec/luajit'"
-build = "moon exec --dev -- ballad play partiture.lua && meteorite build --mode release-hybrid --backend fast_http --lua-root .moonstone/env/libexec/luajit"
+build = { shell = "moon exec --dev -- ballad play partiture.lua && meteorite build --mode release-hybrid --backend fast_http --lua-root .moonstone/env/libexec/luajit" }
 
 [[dependencies]]
 name = "moonstone/meteorite"
@@ -404,7 +404,7 @@ role = "tool"
 
 [[dependencies]]
 name = "hydronium/cli"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "tool"
 
 [[dependencies]]
@@ -414,22 +414,22 @@ role = "tool"
 
 [[dependencies]]
 name = "hydronium/ballad"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/core"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/dom"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/router"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 ]=], project_name)
 

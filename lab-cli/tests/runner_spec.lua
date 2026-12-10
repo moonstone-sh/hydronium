@@ -1,6 +1,9 @@
 package.path = "src/?.lua;src/?/init.lua;../meteorite/src/?.lua;../meteorite/src/?/init.lua;" .. package.path
 
 local runner = require("hydronium_lab_cli.runner")
+-- Hosted by Ballad (Lua 5.4), the planner must not need lfs (ABI 5.1 here)
+-- just to load: it is loaded on first use by the CLI's own filesystem calls.
+assert(package.loaded.lfs == nil, "requiring the runner must not load LuaFileSystem")
 
 local tree = {
   src = "directory",
@@ -114,4 +117,39 @@ assert(assets.assets[1].virtual_path == "config.lua")
 assert(assets.assets[2].virtual_path == "main.lua")
 assert(assets.assets[2].content == "return true\n")
 assert(not pcall(plugin.prepare, {fail=function(message) error(message) end}, {}, {state_dir="../outside"}))
+
+-- Ballad >= 0.5.1: the planner scans through ctx.fs (lstat + list), never lfs.
+local seen_fs = "unset"
+runner.plan = function(opts)
+  seen_fs = opts.fs
+  return { adapter="test", command="test-host", files={ [opts.state_dir .. "/main.lua"]="return true\n" } }
+end
+local fs_calls = {}
+local ctx_fs = {
+  lstat = function(path)
+    fs_calls[#fs_calls + 1] = "lstat " .. path
+    if tree[path] then return { type = tree[path], size = 0, modified = 0 } end
+    return nil, "cannot obtain information from file '" .. path .. "'"
+  end,
+  list = function(path)
+    fs_calls[#fs_calls + 1] = "list " .. path
+    return children[path]
+  end,
+}
+plugin.prepare({graph=graph.Graph.new(), fail=function(message) error(message) end, fs=ctx_fs}, {}, {config={renderer="dom"}})
+assert(type(seen_fs) == "table", "ctx.fs must reach the planner")
+assert(seen_fs.mode("src") == "directory" and seen_fs.mode("src/outside") == "link" and seen_fs.mode("missing") == nil)
+assert(seen_fs.entries("src/components")[1] == "Input.stories.luax")
+assert(fs_calls[1] == "lstat src" and fs_calls[#fs_calls] == "list src/components", "mode uses lstat, entries uses list")
+runner.plan = original_plan
+local via_ctx = assert(runner.scan({ roots = { "src" } }, seen_fs))
+assert(#via_ctx == 4 and via_ctx[4] == "src/components/Input.stories.luax", "scan through ctx.fs matches the lfs enumeration")
+
+-- Older Ballad without ctx.fs: no adapter, so the runner keeps its lfs path.
+runner.plan = function(opts)
+  seen_fs = opts.fs
+  return { adapter="test", command="test-host", files={ [opts.state_dir .. "/main.lua"]="return true\n" } }
+end
+plugin.prepare({graph=graph.Graph.new(), fail=function(message) error(message) end}, {}, {config={renderer="dom"}})
+assert(seen_fs == nil, "without ctx.fs the planner falls back to the runner's lfs")
 runner.plan = original_plan

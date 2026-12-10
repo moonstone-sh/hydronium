@@ -23,39 +23,39 @@ lab = "moon exec --dev -- hydronium-lab dev"
 
 [[dependencies]]
 name = "hydronium/core"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/ink"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 [[dependencies]]
 name = "hydronium/luax"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"
 
 # Development-only workbench closure. The terminal app never imports these;
 # `moon run lab` starts a separate loopback Meteorite process.
 [[dependencies]]
 name = "hydronium/lab"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "dev"
 
 [[dependencies]]
 name = "hydronium/ink-lab"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "dev"
 
 [[dependencies]]
 name = "hydronium/meteorite"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "dev"
 
 [[dependencies]]
 name = "hydronium/lab-cli"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "tool"
 
 [[dependencies]]

@@ -49,14 +49,14 @@ end
 -- header comment for the identical reason.
 local DOM_DEP_ANCHOR = [=[[[dependencies]]
 name = "hydronium/dom"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"]=]
 
 local ROUTER_DEP_BLOCK = [=[
 
 [[dependencies]]
 name = "hydronium/router"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "runtime"]=]
 
 --- Mutates `files` in place (and returns it) to replace `islands`'s single

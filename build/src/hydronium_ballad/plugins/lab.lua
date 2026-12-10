@@ -8,7 +8,7 @@ local function prepare(ctx, inputs, opts)
     -- 5.1 (lab-cli/moonstone.toml). Ballad may run on another one (0.4.7 runs
     -- on Lua 5.4), and loading a 5.1 C module there segfaults. Its Lua sources
     -- work on any interpreter; the native lib/ only where the ABI matches.
-    -- Elsewhere the planner finds lfs through Ballad's own environment.
+    -- Elsewhere the planner uses ctx.fs (Ballad >= 0.5.1) and needs no lfs.
     if _VERSION == "Lua 5.1" then
       package.cpath = table.concat({payload .. "/lib/?.so", payload .. "/lib/?.dylib", payload .. "/lib/?.dll", package.cpath}, ";")
     end

@@ -557,7 +557,7 @@ moon run build      # meteorite build -- bakes public/ into the server binary
 end
 
 -- The base "meteorite" spa variant's single combined
--- `build = "... ballad play partiture.lua && meteorite build ..."` line
+-- `build = { shell = "... ballad play partiture.lua && meteorite build ..." }` line
 -- (templates/spa.lua) -- split apart so `meteorite build` (a real, separate
 -- `moon run package` step) can run LAST, after Vite's stylesheet and the
 -- postbuild link patch exist. Needed regardless of Tailwind now that Vite
@@ -565,8 +565,8 @@ end
 -- for the real, verified reason: `meteorite build --mode release-hybrid`
 -- bakes its static file inputs (including dist/index.html and
 -- dist/assets/*) into the compiled server binary AT BUILD TIME.
-local SPA_METEORITE_COMBINED_BUILD = 'build = "moon exec --dev -- ballad play partiture.lua '
-  .. '&& meteorite build --mode release-hybrid --backend fast_http --lua-root .moonstone/env/libexec/luajit"'
+local SPA_METEORITE_COMBINED_BUILD = 'build = { shell = "moon exec --dev -- ballad play partiture.lua '
+  .. '&& meteorite build --mode release-hybrid --backend fast_http --lua-root .moonstone/env/libexec/luajit" }'
 local SPA_METEORITE_BUILD_SPLIT = 'build = "moon exec --dev -- ballad play partiture.lua"\n'
   .. 'package = "moon exec --dev -- meteorite build --mode release-hybrid --backend fast_http --lua-root .moonstone/env/libexec/luajit"'
 

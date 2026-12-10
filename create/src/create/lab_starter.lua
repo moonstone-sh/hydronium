@@ -28,22 +28,22 @@ local DEPENDENCIES = [==[
 # release closure.
 [[dependencies]]
 name = "hydronium/lab"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "dev"
 
 [[dependencies]]
 name = "hydronium/ink-lab"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "dev"
 
 [[dependencies]]
 name = "hydronium/meteorite"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "dev"
 
 [[dependencies]]
 name = "hydronium/lab-cli"
-constraint = "^0.8.1"
+constraint = "^0.8.2"
 role = "tool"
 ]==]
 
