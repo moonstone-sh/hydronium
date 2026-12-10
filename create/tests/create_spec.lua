@@ -393,7 +393,7 @@ test("scaffold dry-run produces expected files for ssr template", function()
     "SSR build must use the installed Meteorite package layout")
   assert(generated["partiture.lua"]:find("hb.source_inventory(p)", 1, true), "SSR discovery must be the Ballad source_inventory node")
   assert(generated["moonstone.toml"]:find("hydronium dev --watch-sources", 1, true), "SSR dev must keep the Ballad inventory current")
-  assert(generated["moonstone.toml"]:find('build = "moon exec -- ballad play build.partiture.lua && ', 1, true), "SSR build must bundle before compiling the server")
+  assert(generated["moonstone.toml"]:find('build = { shell = "moon exec -- ballad play build.partiture.lua && ', 1, true), "SSR build must bundle before compiling the server")
   assert(generated["build.partiture.lua"]:find("hb.client_bundle(p)", 1, true), "SSR release build must produce the browser bundle")
   assert(generated["build.partiture.lua"]:find("hb.server_modules", 1, true), "SSR release build must precompile server modules")
   assert(generated["src/app/page_handler.lua"]:find(".hydronium/server/?.lua", 1, true), "Production SSR must load compiled modules")
@@ -503,7 +503,8 @@ for _, template_id in ipairs({ "ssr", "islands" }) do
       "[" .. template_id .. "] dependencies must install without a sibling checkout")
 
     -- `build` is untouched: this CLI wraps the dev server only.
-    local build = manifest:match("\nbuild = \"([^\"]+)\"")
+    -- Plain or `{ shell = "..." }` (it chains two commands with &&).
+    local build = manifest:match("\nbuild = { shell = \"([^\"]+)\" }") or manifest:match("\nbuild = \"([^\"]+)\"")
     assert(build and build:find("meteorite build", 1, true),
       "[" .. template_id .. "] build script must still call meteorite build directly, got: " .. tostring(build))
     assert(build and build:find("moon exec --dev -- meteorite build", 1, true),

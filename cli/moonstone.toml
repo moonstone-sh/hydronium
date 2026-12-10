@@ -14,7 +14,7 @@ abi = "5.1"
 
 [scripts]
 package = "moon exec -- ballad play partiture.lua"
-dev = "luajit ./src/main.lua \"$@\""
+dev = "luajit ./src/main.lua"
 
 [[dependencies]]
 name = "hydronium/core"

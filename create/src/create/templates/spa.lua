@@ -395,7 +395,7 @@ abi = "5.1"
 
 [scripts]
 dev = "moon exec --dev -- hydronium dev --ballad --meteorite-args='--mode hybrid_dev --backend fast_http --lua-root .moonstone/env/libexec/luajit'"
-build = "moon exec --dev -- ballad play partiture.lua && meteorite build --mode release-hybrid --backend fast_http --lua-root .moonstone/env/libexec/luajit"
+build = { shell = "moon exec --dev -- ballad play partiture.lua && meteorite build --mode release-hybrid --backend fast_http --lua-root .moonstone/env/libexec/luajit" }
 
 [[dependencies]]
 name = "moonstone/meteorite"
