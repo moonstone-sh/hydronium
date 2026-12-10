@@ -42,7 +42,9 @@ jobs:
           # v0.11.0+ builds a tool's native dependencies for the tool's own
           # Lua ABI (Ballad 0.5.1's luafilesystem in these LuaJIT projects);
           # v0.11.1+ builds them byte-stable, so committed locks replay.
-          ref: v0.11.1
+          # v0.11.2+ puts moonstone/clingy's libexec modules on a tool's Lua
+          # path, which `meteorite build` (a tool here) requires.
+          ref: v0.11.2
           path: .ci/moonstone
       - uses: actions/checkout@v4
         with:
