@@ -42,7 +42,8 @@ jobs:
           # v0.11.2+ puts moonstone/clingy's libexec modules on a tool's Lua
           # path, which `meteorite build` (a tool here) requires.
           # v0.11.6: 0.11.4 and 0.11.5 broke locks of source-built packages.
-          ref: v0.11.6
+          # v0.11.7: path tools (the Ballad checkout) load their own dependencies.
+          ref: v0.11.7
           path: .ci/moonstone
       - uses: actions/checkout@v4
         with:
